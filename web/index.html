@@ -362,6 +362,26 @@
           <small>背离减半 · 连续失效停机 · 数据不足不出信号</small>
         </div>
       </div>
+
+      <div class="yearly-backtest-panel">
+        <div class="yearly-backtest-heading">
+          <div>
+            <span>YEARLY SHADOW BACKTEST</span>
+            <h3>近一年候选模拟回测</h3>
+          </div>
+          <b id="yearly-period">等待样本</b>
+        </div>
+        <div class="yearly-backtest-grid">
+          <div><span>启用阶段过滤</span><strong id="yearly-gated-return">--</strong><small>收益 · 最大回撤 <i id="yearly-drawdown">--</i></small></div>
+          <div><span>关闭阶段过滤</span><strong id="yearly-ungated-return">--</strong><small>过滤增益 <i id="yearly-filter-gain">--</i></small></div>
+          <div><span>沪深300同期基准</span><strong id="yearly-baseline">--</strong><small>仅价格指数，不含分红</small></div>
+          <div><span>样本覆盖</span><strong id="yearly-coverage">--</strong><small id="yearly-hit-rate">方向命中率 --</small></div>
+        </div>
+        <p id="yearly-backtest-notice">
+          近一年结果使用固定股票样本重建宽度，属于候选模拟，不是节点验收后的正式收益。
+        </p>
+      </div>
+
       <p class="active-stock-note">
         六模块引擎输出的是概率判断，不是买卖指令。信号只有在指标值、阶段票和归因理由同时存在时才会输出。
       </p>

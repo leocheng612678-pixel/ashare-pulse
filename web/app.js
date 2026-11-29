@@ -707,6 +707,32 @@ function renderMarketEngine(engine) {
     constraints.hard_stop
       ? "暂停仓位信号"
       : `仓位上限 ${constraints.max_position_pct ?? 0}%`;
+
+  const yearly = engine.yearly_backtest;
+  if (yearly) {
+    const period = yearly.period || {};
+    const coverage = yearly.coverage || {};
+    const gated = yearly.gated || {};
+    const ungated = yearly.ungated || {};
+    $("yearly-period").textContent =
+      `${period.start || "--"} 至 ${period.end || "--"}`;
+    $("yearly-gated-return").textContent =
+      formatPct(gated.total_return_pct);
+    $("yearly-drawdown").textContent =
+      formatPct(gated.max_drawdown_pct);
+    $("yearly-ungated-return").textContent =
+      formatPct(ungated.total_return_pct);
+    $("yearly-filter-gain").textContent =
+      formatPct(yearly.filter_gain_pct);
+    $("yearly-baseline").textContent =
+      formatPct(yearly.baseline_index_return_pct);
+    $("yearly-coverage").textContent =
+      `${coverage.valid_sample ?? "--"} / ${coverage.market_universe ?? "--"}只`;
+    $("yearly-hit-rate").textContent =
+      `方向命中率 ${formatPct(gated.hit_rate_pct, false)}，实际决策 ${gated.decided_samples ?? "--"} 天`;
+    $("yearly-backtest-notice").textContent =
+      `${yearly.notice || ""} 缺失字段：${(coverage.missing_for_full_year || []).join("、")}。`;
+  }
 }
 
 function renderAdaptive(model) {

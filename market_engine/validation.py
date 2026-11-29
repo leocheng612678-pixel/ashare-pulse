@@ -271,8 +271,11 @@ def _track_returns(
             "samples": max(0, len(daily) - 1),
         }
     returns: list[float] = []
+    equity_curve: list[dict[str, Any]] = []
+    equity = 1.0
     hits = 0
     samples = 0
+    decided_samples = 0
     start = min(minimum_rows - 1, len(daily) - 2)
     hit_threshold = float(
         config["validation"].get("hit_return_threshold_pct", 0.01)
@@ -299,14 +302,30 @@ def _track_returns(
         exposure = (
             float(signal["constraints"]["max_position_pct"]) / 100
         )
-        returns.append(next_return * exposure)
+        daily_return = next_return * exposure
+        returns.append(daily_return)
+        equity *= 1 + daily_return / 100
+        equity_curve.append(
+            {
+                "date": daily[index]["date"],
+                "next_date": daily[index + 1]["date"],
+                "equity": round(equity, 6),
+                "daily_return_pct": round(daily_return, 4),
+                "exposure_pct": round(exposure * 100, 2),
+                "direction": signal["direction"],
+                "stage": regime["stage"],
+                "score": signal["score"],
+            }
+        )
         direction = signal["direction"]
-        if direction == "risk_on":
-            hits += int(next_return > hit_threshold)
-        elif direction == "risk_off":
-            hits += int(next_return < -hit_threshold)
-        else:
-            hits += int(abs(next_return) <= neutral_band)
+        if direction != "unknown":
+            decided_samples += 1
+            if direction == "risk_on":
+                hits += int(next_return > hit_threshold)
+            elif direction == "risk_off":
+                hits += int(next_return < -hit_threshold)
+            else:
+                hits += int(abs(next_return) <= neutral_band)
         samples += 1
     total_return = 1.0
     for item in returns:
@@ -316,8 +335,14 @@ def _track_returns(
         "reason": None if samples else "指数收盘序列不足。",
         "total_return_pct": round((total_return - 1) * 100, 3),
         "max_drawdown_pct": round(_max_drawdown(returns), 3),
-        "hit_rate_pct": round(hits / samples * 100, 2) if samples else None,
+        "hit_rate_pct": (
+            round(hits / decided_samples * 100, 2)
+            if decided_samples
+            else None
+        ),
         "samples": samples,
+        "decided_samples": decided_samples,
+        "equity_curve": equity_curve,
     }
 
 

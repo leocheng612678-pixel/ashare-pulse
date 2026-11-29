@@ -14,7 +14,16 @@
     "exclude_suspended": true,
     "exclude_new_listing_days": 10,
     "flat_return_threshold_pct": 0.01,
-    "minimum_history_rows": 20
+    "minimum_history_rows": 20,
+    "required_fields": [
+      "index",
+      "breadth",
+      "trin",
+      "turnover"
+    ],
+    "backtest_sample_size": 300,
+    "backtest_minimum_coverage": 220,
+    "backtest_lookback_days": 370
   },
   "status_thresholds": {
     "positive": 0.12,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import json
 
 from .config import load_config
 from .data_adapter import build_canonical_data
@@ -49,6 +50,51 @@ def run_market_engine(
             "节点命中测试尚未通过；先检查数据口径，"
             "暂不把全样本回测结果用于调参。"
         )
+    yearly_backtest = None
+    yearly_path = (
+        base_dir / "data" / "backtest" / "yearly_backtest.json"
+    )
+    if yearly_path.is_file():
+        try:
+            report = json.loads(
+                yearly_path.read_text(encoding="utf-8")
+            )
+            comparison = report.get("comparison") or {}
+            gated = comparison.get("gated") or {}
+            ungated = comparison.get("ungated") or {}
+            yearly_backtest = {
+                "period": report.get("period"),
+                "coverage": report.get("coverage"),
+                "baseline_index_return_pct": report.get(
+                    "baseline_index_return_pct"
+                ),
+                "filter_status": comparison.get("status"),
+                "filter_gain_pct": comparison.get("filter_gain_pct"),
+                "gated": {
+                    key: gated.get(key)
+                    for key in (
+                        "total_return_pct",
+                        "max_drawdown_pct",
+                        "hit_rate_pct",
+                        "samples",
+                        "decided_samples",
+                    )
+                },
+                "ungated": {
+                    key: ungated.get(key)
+                    for key in (
+                        "total_return_pct",
+                        "max_drawdown_pct",
+                        "hit_rate_pct",
+                        "samples",
+                        "decided_samples",
+                    )
+                },
+                "notice": report.get("notice"),
+                "generated_at": report.get("generated_at"),
+            }
+        except (OSError, ValueError, TypeError):
+            yearly_backtest = None
     payload = {
         "ok": True,
         "engine_version": config["version"],
@@ -62,6 +108,7 @@ def run_market_engine(
         "signal": signal,
         "constraints": signal["constraints"],
         "backtest": backtest,
+        "yearly_backtest": yearly_backtest,
         "node_validation": nodes,
         "qualitative_references": config.get(
             "qualitative_references", {}

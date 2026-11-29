@@ -61,6 +61,21 @@ python -m http.server 8790 --directory .
 py -3 -m unittest discover -s tests -v
 ```
 
+## 近一年样本回测
+
+```powershell
+py -3 yearly_backtest.py
+```
+
+脚本从当前全市场中按证券代码稳定哈希抽取 300 只股票，抓取约 260 个交易日的前复权日线，重建每日涨跌家数、TRIN/ARMS 和涨跌停强弱，再与沪深 300、指数成交额对齐。
+
+输出：
+
+- `data/backtest/yearly_backtest.json`：期间、覆盖率、过滤组/关闭过滤组、基准和净值曲线；
+- `data/backtest/yearly_equity.csv`：逐交易日净值、敞口、阶段和信号方向。
+
+该回测存在两项明确限制：样本来自当前上市股票，存在幸存者偏差；完整历史大单资金和 IF 基差不可得，因此这两项不参与近一年回测。结果只能作为候选模拟，不能替代节点验收后的正式结果。
+
 ## 启动
 
 ### Windows 桌面版

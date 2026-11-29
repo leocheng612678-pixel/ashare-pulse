@@ -93,14 +93,23 @@ def build_canonical_data(
         "turnover": sum(row["turnover"] is not None for row in daily),
         "basis": sum(row["if_basis_pct"] is not None for row in daily),
     }
+    required_fields = (
+        config.get("data_rules", {}).get("required_fields")
+        or list(field_counts)
+    )
     data_quality = {
-        "ok": all(field_counts[key] > 0 for key in field_counts),
+        "ok": all(
+            field_counts.get(key, 0) > 0 for key in required_fields
+        ),
         "row_count": len(daily),
         "minimum_rows": minimum_rows,
         "history_ready": len(daily) >= minimum_rows,
         "field_counts": field_counts,
+        "required_fields": required_fields,
         "missing": [
-            key for key, count in field_counts.items() if count == 0
+            key
+            for key, count in field_counts.items()
+            if count == 0 and key in required_fields
         ],
     }
     serialized = json.dumps(
