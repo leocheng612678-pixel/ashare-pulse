@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 from typing import Any
-import json
 
 from .config import load_config
 from .data_adapter import build_canonical_data
@@ -19,6 +20,56 @@ from .validation import (
 )
 
 
+def _load_yearly_backtest(
+    base_dir: Path, config: dict[str, Any]
+) -> tuple[dict[str, Any] | None, str]:
+    path = base_dir / "data" / "backtest" / "yearly_backtest.json"
+    if not path.is_file():
+        return None, ""
+    try:
+        raw = path.read_text(encoding="utf-8")
+        report = json.loads(raw)
+    except (OSError, ValueError, TypeError):
+        return None, ""
+    if report.get("config_hash") != config["_config_hash"]:
+        return None, hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    comparison = report.get("comparison") or {}
+    gated = comparison.get("gated") or {}
+    ungated = comparison.get("ungated") or {}
+    summary = {
+        "period": report.get("period"),
+        "coverage": report.get("coverage"),
+        "baseline_index_return_pct": report.get(
+            "baseline_index_return_pct"
+        ),
+        "filter_status": comparison.get("status"),
+        "filter_gain_pct": comparison.get("filter_gain_pct"),
+        "gated": {
+            key: gated.get(key)
+            for key in (
+                "total_return_pct",
+                "max_drawdown_pct",
+                "hit_rate_pct",
+                "samples",
+                "decided_samples",
+            )
+        },
+        "ungated": {
+            key: ungated.get(key)
+            for key in (
+                "total_return_pct",
+                "max_drawdown_pct",
+                "hit_rate_pct",
+                "samples",
+                "decided_samples",
+            )
+        },
+        "notice": report.get("notice"),
+        "generated_at": report.get("generated_at"),
+    }
+    return summary, hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
 def run_market_engine(
     snapshot: dict[str, Any],
     history: list[dict[str, Any]],
@@ -27,6 +78,13 @@ def run_market_engine(
 ) -> dict[str, Any]:
     config = load_config(base_dir)
     canonical = build_canonical_data(snapshot, history, config)
+    yearly_backtest, yearly_hash = _load_yearly_backtest(
+        base_dir, config
+    )
+    if yearly_hash:
+        canonical["input_hash"] = hashlib.sha256(
+            f"{canonical['input_hash']}:{yearly_hash}".encode("ascii")
+        ).hexdigest()
     cached = load_cached_snapshot(base_dir, canonical, config)
     if cached:
         cached["cache_hit"] = True
@@ -50,51 +108,6 @@ def run_market_engine(
             "节点命中测试尚未通过；先检查数据口径，"
             "暂不把全样本回测结果用于调参。"
         )
-    yearly_backtest = None
-    yearly_path = (
-        base_dir / "data" / "backtest" / "yearly_backtest.json"
-    )
-    if yearly_path.is_file():
-        try:
-            report = json.loads(
-                yearly_path.read_text(encoding="utf-8")
-            )
-            comparison = report.get("comparison") or {}
-            gated = comparison.get("gated") or {}
-            ungated = comparison.get("ungated") or {}
-            yearly_backtest = {
-                "period": report.get("period"),
-                "coverage": report.get("coverage"),
-                "baseline_index_return_pct": report.get(
-                    "baseline_index_return_pct"
-                ),
-                "filter_status": comparison.get("status"),
-                "filter_gain_pct": comparison.get("filter_gain_pct"),
-                "gated": {
-                    key: gated.get(key)
-                    for key in (
-                        "total_return_pct",
-                        "max_drawdown_pct",
-                        "hit_rate_pct",
-                        "samples",
-                        "decided_samples",
-                    )
-                },
-                "ungated": {
-                    key: ungated.get(key)
-                    for key in (
-                        "total_return_pct",
-                        "max_drawdown_pct",
-                        "hit_rate_pct",
-                        "samples",
-                        "decided_samples",
-                    )
-                },
-                "notice": report.get("notice"),
-                "generated_at": report.get("generated_at"),
-            }
-        except (OSError, ValueError, TypeError):
-            yearly_backtest = None
     payload = {
         "ok": True,
         "engine_version": config["version"],
