@@ -1,0 +1,155 @@
+{
+  "version": "1.0.0",
+  "modules": [
+    "config",
+    "data_adapter",
+    "indicators",
+    "regime",
+    "signals",
+    "validation"
+  ],
+  "data_rules": {
+    "adjustment": "qfq",
+    "exclude_st": true,
+    "exclude_suspended": true,
+    "exclude_new_listing_days": 10,
+    "flat_return_threshold_pct": 0.01,
+    "minimum_history_rows": 20
+  },
+  "status_thresholds": {
+    "positive": 0.12,
+    "negative": -0.12
+  },
+  "regime": {
+    "lookback_days": 20,
+    "ad_direction_days": 5,
+    "index_cumulative_return_pct": 6.0,
+    "breadth_decay_lookback_days": 20,
+    "breadth_decay_points": 15.0,
+    "minimum_vote_sample_days": 5,
+    "minimum_votes": 2,
+    "late_stage_votes": 3
+  },
+  "indicators": {
+    "ad_line": {
+      "enabled": true,
+      "weight": 0.14,
+      "short_term": false,
+      "direction_days": 5,
+      "normalization_scale": 0.035
+    },
+    "trin": {
+      "enabled": true,
+      "weight": 0.13,
+      "short_term": true,
+      "neutral": 1.0,
+      "normalization_scale": 0.45,
+      "bullish_below": 0.8,
+      "bearish_above": 1.2
+    },
+    "advance_decline_balance": {
+      "enabled": true,
+      "weight": 0.14,
+      "short_term": false,
+      "bullish_above": 0.08,
+      "bearish_below": -0.08
+    },
+    "limit_balance": {
+      "enabled": true,
+      "weight": 0.08,
+      "short_term": true,
+      "normalization_scale": 0.25
+    },
+    "index_trend": {
+      "enabled": true,
+      "weight": 0.18,
+      "short_term": false,
+      "normalization_scale_pct": 2.5
+    },
+    "turnover_intensity": {
+      "enabled": true,
+      "weight": 0.06,
+      "short_term": true,
+      "low_threshold": 0.75,
+      "high_threshold": 1.5,
+      "edge_penalty": -0.1
+    },
+    "main_flow_intensity": {
+      "enabled": true,
+      "weight": 0.16,
+      "short_term": false,
+      "normalization_scale_pct": 2.0
+    },
+    "if_basis": {
+      "enabled": true,
+      "weight": 0.11,
+      "short_term": false,
+      "normalization_scale_pct": 1.5
+    }
+  },
+  "signal": {
+    "risk_on_threshold": 0.22,
+    "risk_off_threshold": -0.22,
+    "minimum_available_indicators": 5,
+    "minimum_reason_count": 2,
+    "max_primary_reasons": 5,
+    "confidence_data_weight": 0.55,
+    "confidence_agreement_weight": 0.45,
+    "confidence_cap_history_not_ready": 45,
+    "confidence_cap_regime_incomplete": 35,
+    "confidence_cap_early_stage": 55
+  },
+  "constraints": {
+    "position_cap_pct": {
+      "risk_on": 75,
+      "neutral": 35,
+      "risk_off": 10,
+      "unknown": 0
+    },
+    "divergence_position_multiplier": 0.5,
+    "auto_stop_after_invalidations": 3,
+    "require_reasons": true
+  },
+  "validation": {
+    "node_dates": [
+      "2024-10-07",
+      "2025-09-22",
+      "2025-10-27",
+      "2025-11-06",
+      "2025-11-27"
+    ],
+    "node_expected": {
+      "2024-10-07": {
+        "stage": null,
+        "direction": null
+      },
+      "2025-09-22": {
+        "stage": null,
+        "direction": null
+      },
+      "2025-10-27": {
+        "stage": null,
+        "direction": null
+      },
+      "2025-11-06": {
+        "stage": null,
+        "direction": null
+      },
+      "2025-11-27": {
+        "stage": null,
+        "direction": null
+      }
+    },
+    "minimum_node_hits": 3,
+    "minimum_backtest_days": 30,
+    "hit_return_threshold_pct": 0.01,
+    "neutral_band_pct": 0.5,
+    "antifragility_enabled": true
+  },
+  "qualitative_references": {
+    "cds": {
+      "scored": false,
+      "reason": "海外CDS完整历史序列不稳定，仅作定性参考。"
+    }
+  }
+}

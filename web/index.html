@@ -283,6 +283,90 @@
       <div class="framework-scenarios" id="framework-scenarios"></div>
     </section>
 
+    <section class="panel engine-panel">
+      <div class="panel-heading">
+        <div>
+          <div class="eyebrow">SIX-MODULE ENGINE / 六模块引擎</div>
+          <h2>数据口径、趋势阶段与信号归因</h2>
+        </div>
+        <span class="panel-tag" id="engine-stage-badge">读取中</span>
+      </div>
+
+      <div class="engine-module-chain">
+        <span>01 采集</span><i>→</i>
+        <span>02 固化口径</span><i>→</i>
+        <span>03 八个指标</span><i>→</i>
+        <span>04 趋势阶段</span><i>→</i>
+        <span>05 信号合成</span><i>→</i>
+        <span>06 回测验收</span>
+      </div>
+
+      <div class="engine-summary-grid">
+        <article class="engine-summary-card">
+          <span>当前结论</span>
+          <strong id="engine-direction">--</strong>
+          <small id="engine-score">综合分 --</small>
+        </article>
+        <article class="engine-summary-card">
+          <span>趋势阶段</span>
+          <strong id="engine-stage">--</strong>
+          <small id="engine-votes">阶段票 --</small>
+        </article>
+        <article class="engine-summary-card">
+          <span>判断可靠度</span>
+          <strong id="engine-confidence">--</strong>
+          <small id="engine-quality">数据质量 --</small>
+        </article>
+        <article class="engine-summary-card">
+          <span>风险预算</span>
+          <strong id="engine-position">--</strong>
+          <small id="engine-filter-state">短线指标 --</small>
+        </article>
+      </div>
+
+      <div class="engine-indicator-heading">
+        <h3>八个指标分别在哪里发声</h3>
+        <span id="engine-config-hash">配置 --</span>
+      </div>
+      <div class="engine-indicator-grid" id="engine-indicator-list">
+        <div class="skeleton engine-indicator-skeleton"></div>
+        <div class="skeleton engine-indicator-skeleton"></div>
+        <div class="skeleton engine-indicator-skeleton"></div>
+      </div>
+
+      <div class="engine-detail-grid">
+        <article class="engine-detail-card">
+          <h3>结论为什么这样得出</h3>
+          <ul id="engine-reasons"></ul>
+        </article>
+        <article class="engine-detail-card">
+          <h3>阶段过滤说明了什么</h3>
+          <ul id="engine-stage-reasons"></ul>
+        </article>
+      </div>
+
+      <div class="engine-validation-grid">
+        <div>
+          <span>节点命中测试</span>
+          <strong id="engine-node-result">--</strong>
+          <small id="engine-node-detail">等待历史节点快照</small>
+        </div>
+        <div>
+          <span>阶段过滤对照</span>
+          <strong id="engine-antifragility">--</strong>
+          <small id="engine-antifragility-detail">等待足够历史样本</small>
+        </div>
+        <div>
+          <span>固定风险约束</span>
+          <strong id="engine-constraint-state">--</strong>
+          <small>背离减半 · 连续失效停机 · 数据不足不出信号</small>
+        </div>
+      </div>
+      <p class="active-stock-note">
+        六模块引擎输出的是概率判断，不是买卖指令。信号只有在指标值、阶段票和归因理由同时存在时才会输出。
+      </p>
+    </section>
+
     <section class="panel adaptive-panel">
       <div class="panel-heading">
         <div>

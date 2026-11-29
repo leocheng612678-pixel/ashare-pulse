@@ -34,6 +34,33 @@ python -m http.server 8790 --directory .
 
 完整部署步骤见 [云端日报部署说明.md](云端日报部署说明.md)。
 
+## 六模块市场引擎
+
+仪表盘中的 `SIX-MODULE ENGINE` 是独立于原有评分模型的验证引擎，按以下顺序运行：
+
+1. `market_engine/data_adapter.py`：统一指数、资金、涨跌家数、TRIN、成交额和期指字段；
+2. `market_engine/config.py`：加载并校验全部可调参数；
+3. `market_engine/indicators.py`：计算 AD 线、TRIN/ARMS、涨跌家数差、涨跌停强弱、指数趋势、成交活跃度、大单资金强度和 IF 基差；
+4. `market_engine/regime.py`：用 AD 同向天数、指数累计幅度、宽广度衰减三票判断早期/中段/中后段；
+5. `market_engine/signals.py`：仅当三票命中至少两票时启用短线指标，输出方向、仓位上限和逐条归因；
+6. `market_engine/validation.py`：执行节点验收、阶段过滤开/关对照、连续失效停机和 DuckDB 快照存储。
+
+全部参数在 [`config/market_engine.json`](config/market_engine.json)，代码中不保存用户可调阈值。配置改变后会生成新的 `config_hash`，不会覆盖旧口径的历史信号。
+
+节点日期已写入配置，但预期阶段和方向默认留空。必须先由研究者根据原始口径填写人工预期；在节点测试通过前，全样本回测会被锁定，避免用未来数据反向调参。
+
+输出存储：
+
+- `data/market_engine/snapshots/`：按交易日和配置哈希保存的时点快照；
+- `data/market_engine/signals.json`：信号历史和归因；
+- `data/market_engine/market_engine.duckdb`：安装 DuckDB 时自动写入的结构化数据库。
+
+运行六模块测试：
+
+```powershell
+py -3 -m unittest discover -s tests -v
+```
+
 ## 启动
 
 ### Windows 桌面版

@@ -612,6 +612,103 @@ function renderFramework(framework) {
     .join("");
 }
 
+function renderMarketEngine(engine) {
+  const badge = $("engine-stage-badge");
+  if (!engine || !engine.ok) {
+    badge.textContent = "引擎异常";
+    $("engine-direction").textContent = "暂停输出";
+    $("engine-score").textContent = engine?.error || "六模块引擎计算失败";
+    $("engine-indicator-list").innerHTML =
+      '<div class="empty-state">指标层暂不可用，其他行情仍可正常查看。</div>';
+    return;
+  }
+  const regime = engine.regime || {};
+  const signal = engine.signal || {};
+  const constraints = engine.constraints || {};
+  const dataQuality = engine.data_quality || {};
+  const backtest = engine.backtest || {};
+  const nodeValidation = engine.node_validation || {};
+
+  badge.textContent = `${regime.stage_name || "--"} · ${regime.vote_count ?? "--"}/3票`;
+  $("engine-direction").textContent = signal.direction_name || "--";
+  $("engine-score").textContent =
+    `综合分 ${finite(signal.score)?.toFixed(2) ?? "--"}`;
+  $("engine-stage").textContent = regime.stage_name || "--";
+  $("engine-votes").textContent =
+    `三票命中 ${regime.vote_count ?? "--"} 票，阈值 ${regime.required_votes ?? "--"}`;
+  $("engine-confidence").textContent = `${signal.confidence ?? "--"}%`;
+  $("engine-quality").textContent =
+    `${dataQuality.row_count ?? "--"}日样本 · ${dataQuality.history_ready ? "历史充足" : "仍在积累"}`;
+  $("engine-position").textContent =
+    `${finite(constraints.max_position_pct)?.toFixed(0) ?? "0"}% 上限`;
+  $("engine-filter-state").textContent = regime.short_term_enabled
+    ? "短线指标已启用"
+    : "早期阶段，短线指标已屏蔽";
+  $("engine-config-hash").textContent =
+    `配置 ${String(engine.config_hash || "").slice(0, 10)}`;
+
+  const indicatorNames = {
+    ad_line: "AD线斜率",
+    trin: "TRIN/ARMS",
+    advance_decline_balance: "涨跌家数差",
+    limit_balance: "涨跌停强弱",
+    index_trend: "指数趋势",
+    turnover_intensity: "成交活跃度",
+    main_flow_intensity: "大单资金强度",
+    if_basis: "IF基差",
+  };
+  const statusNames = {
+    positive: "偏多",
+    neutral: "中性",
+    negative: "偏空",
+    unavailable: "缺失",
+  };
+  $("engine-indicator-list").innerHTML = (engine.indicators || [])
+    .map((item) => {
+      const score = finite(item.score);
+      return `<article class="engine-indicator ${escapeHtml(item.status)}">
+        <div>
+          <h4>${escapeHtml(indicatorNames[item.key] || item.name)}</h4>
+          <span>${item.short_term ? "短线" : "结构"} · ${escapeHtml(statusNames[item.status] || item.status)}</span>
+        </div>
+        <strong>${escapeHtml(item.display || "--")}</strong>
+        <p>${escapeHtml(item.reason || "")}</p>
+        <i style="width:${score === null ? 0 : Math.min(100, Math.abs(score) * 100)}%"></i>
+      </article>`;
+    })
+    .join("");
+
+  $("engine-reasons").innerHTML = (signal.reasons || [])
+    .map((reason) => `<li>${escapeHtml(reason)}</li>`)
+    .join("");
+  $("engine-stage-reasons").innerHTML = (regime.reasons || [])
+    .map((reason) => `<li>${escapeHtml(reason)}</li>`)
+    .join("");
+
+  $("engine-node-result").textContent =
+    nodeValidation.gate_status === "not_evaluated"
+      ? "尚未验收"
+      : nodeValidation.gate_status === "pass"
+        ? `通过 ${nodeValidation.hits}/${nodeValidation.minimum_hits}`
+        : `未通过 ${nodeValidation.hits}/${nodeValidation.minimum_hits}`;
+  $("engine-node-detail").textContent =
+    `已评估 ${nodeValidation.evaluated ?? 0}，缺失 ${nodeValidation.missing ?? 0}，待填预期 ${nodeValidation.pending_expected ?? 0}`;
+  $("engine-antifragility").textContent =
+    backtest.status === "pass"
+      ? `通过 · 增益 ${formatPct(backtest.filter_gain_pct)}`
+      : backtest.status === "fail"
+        ? `失败 · 增益 ${formatPct(backtest.filter_gain_pct)}`
+        : backtest.status === "blocked_by_node_validation"
+          ? "节点未过，回测暂停"
+          : "样本不足";
+  $("engine-antifragility-detail").textContent =
+    backtest.interpretation || "等待足够历史样本";
+  $("engine-constraint-state").textContent =
+    constraints.hard_stop
+      ? "暂停仓位信号"
+      : `仓位上限 ${constraints.max_position_pct ?? 0}%`;
+}
+
 function renderAdaptive(model) {
   if (!model) return;
   $("adaptive-status").textContent = model.status || "积累样本";
@@ -686,6 +783,7 @@ function renderDashboard(data) {
   renderSources(data);
   renderAssetDecision(data.asset_decision);
   renderFramework(data.framework);
+  renderMarketEngine(data.market_engine);
   renderAdaptive(data.adaptive_model);
   renderBigMoney(data, data.big_money);
   if (data.active_stocks) {

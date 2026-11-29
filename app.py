@@ -28,6 +28,7 @@ from big_money import analyze_market_big_money, enrich_stocks_with_big_money
 from company_fundamentals import enrich_stocks_with_fundamentals
 from evidence import build_evidence, build_historical_validation
 from framework import build_observation_framework
+from market_engine import run_market_engine
 from portfolio_risk import candidate_portfolio_risk
 from backtest import run_core_backtest
 from public_tunnel import start_public_tunnel
@@ -183,6 +184,18 @@ def _attach_strategy(snapshot: dict[str, Any]) -> dict[str, Any]:
         output, output["strategy"], output["historical_validation"]
     )
     output["backtest"] = run_core_backtest(output)
+    try:
+        output["market_engine"] = run_market_engine(
+            output,
+            history,
+            base_dir=BASE_DIR,
+        )
+    except Exception as exc:
+        output["market_engine"] = {
+            "ok": False,
+            "error": str(exc),
+            "message": "六模块市场引擎计算失败，已保留其他行情结果。",
+        }
     output["framework"] = build_observation_framework(output)
     output["adaptive_model"] = adaptive.model_view(output)
     output["history"] = [
