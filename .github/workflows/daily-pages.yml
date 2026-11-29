@@ -7,6 +7,12 @@ on:
     paths:
       - "web/**"
       - "build_static.py"
+      - "app.py"
+      - "market_data.py"
+      - "yearly_backtest.py"
+      - "market_engine/**"
+      - "config/**"
+      - "requirements.txt"
       - ".github/workflows/daily-pages.yml"
   schedule:
     - cron: "10 8 * * 1-5"
